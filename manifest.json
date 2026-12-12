@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "GLB Ripper",
+  "version": "1.0.0",
+  "description": "Извлекает 3D-модели со страниц: сеть, память, отладчик, GPU-буферы.",
+  "permissions": ["downloads", "webRequest", "storage", "tabs", "scripting", "debugger", "unlimitedStorage"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "web_accessible_resources": [
+    { "resources": ["lib/draco/*"], "matches": ["<all_urls>"] }
+  ],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_popup": "popup.html", "default_title": "GLB Ripper" },
+  "content_scripts": [
+    { "matches": ["<all_urls>"], "js": ["content.js"], "run_at": "document_start", "all_frames": true },
+    { "matches": ["<all_urls>"], "js": ["inject.js"], "run_at": "document_start", "world": "MAIN", "all_frames": true },
+    { "matches": ["<all_urls>"], "js": ["inject-webgl.js"], "run_at": "document_start", "world": "MAIN", "all_frames": true },
+    { "matches": ["<all_urls>"], "js": ["inject-scene.js"], "run_at": "document_start", "world": "MAIN", "all_frames": true }
+  ]
+  
+}
+
+
