@@ -40,12 +40,6 @@
 
   const oF = window.fetch;
   window.fetch = async function (input, init) {
-    try {
-      const h = new Headers((init && init.headers) || (input instanceof Request ? input.headers : undefined));
-      const a = h.get("authorization");
-      if (a) window.postMessage({ __mr: "auth", v: a }, "*");
-    } catch {}
-
     const res = await oF.call(this, input, init);
     try {
       const url = typeof input === "string" ? input : input.url;
@@ -58,13 +52,8 @@
 
   const XO = XMLHttpRequest.prototype.open;
   const XS = XMLHttpRequest.prototype.send;
-  const XH = XMLHttpRequest.prototype.setRequestHeader;
 
   XMLHttpRequest.prototype.open = function (m, u, ...r) { this.__u = u; return XO.call(this, m, u, ...r); };
-  XMLHttpRequest.prototype.setRequestHeader = function (k, v) {
-    if (/^authorization$/i.test(k)) window.postMessage({ __mr: "auth", v }, "*");
-    return XH.call(this, k, v);
-  };
   XMLHttpRequest.prototype.send = function (...a) {
     this.addEventListener("loadend", () => {
       try {

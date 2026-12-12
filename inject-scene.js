@@ -44,7 +44,7 @@
     } catch { return null; }
   }
 
-  window.__sceneRip = () => {
+  window.__web3dExportScene = () => {
     const scenes = findScenes();
     if (!scenes.length) return null;
 
@@ -98,7 +98,7 @@
     if (!e.data || e.data.__mr !== "scene") return;
     const p = e.ports[0];
     let r = null;
-    try { r = window.__sceneRip(); } catch {}
+    try { r = window.__web3dExportScene(); } catch {}
     if (!r) return p.postMessage({ ok: false });
     p.postMessage({ ok: true, scene: r.payload, verts: r.payload.nodes.length }, r.transfer);
   });

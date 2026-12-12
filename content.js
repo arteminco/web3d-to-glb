@@ -20,12 +20,10 @@ window.addEventListener("message", (e) => {
   const d = e.data;
   if (!d) return;
   if (d.__mr === "found") {
-    console.log("[ripper] captured", d.size, d.url?.slice(0, 120));
+    console.log("[web3d] captured", d.size, d.url?.slice(0, 120));
     report({ url: d.id, label: d.url, kind: "mem", size: d.size });
   } else if (d.__mr === "url") {
     report({ url: d.url, kind: "json" });
-  } else if (d.__mr === "auth") {
-    console.log("[ripper] AUTH " + d.v);
   } else if (d.__mr === "nav") {
     chrome.runtime.sendMessage({ type: "nav" });
   }
@@ -33,10 +31,10 @@ window.addEventListener("message", (e) => {
 
 chrome.runtime.onMessage.addListener((m, _s, reply) => {
   if (m.type === "scan") { scan(); return reply({ ok: true }); }
-  if (m.type === "rip") {
+  if (m.type === "gpu") {
     const ch = new MessageChannel();
     ch.port1.onmessage = (ev) => reply({ ok: ev.data.ok, b64: ev.data.b64, draws: ev.data.draws });
-    window.postMessage({ __mr: "rip" }, "*", [ch.port2]);
+    window.postMessage({ __mr: "gpu" }, "*", [ch.port2]);
     return true;
   }
   if (m.type === "scene") {

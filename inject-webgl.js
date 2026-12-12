@@ -255,13 +255,13 @@
       const w = cv ? (cv.clientWidth || cv.width || 0) : 0;
       const h = cv ? (cv.clientHeight || cv.height || 0) : 0;
       const area = w * h;
-      console.log("[ripper] canvas", w + "x" + h, "draws:", map.size);
+      console.log("[web3d] canvas", w + "x" + h, "draws:", map.size);
       if (area > bestScore) { bestScore = area; bestCv = cv; }
     }
     return bestCv;
   }
 
-  window.__glbRip = () => {
+  window.__web3dExportGpu = () => {
     const mainCv = pickMainCanvas();
     if (!mainCv && !drawsByCanvas.has(null)) return null;
     const draws = [...(drawsByCanvas.get(mainCv) || new Map()).values()];
@@ -314,7 +314,7 @@
     });
 
     const gltf = {
-      asset: { version: "2.0", generator: "glb-ripper" },
+      asset: { version: "2.0", generator: "web3d-to-glb" },
       scene: 0, scenes: [{ nodes: nodes.map((_, i) => i) }], nodes, meshes,
       buffers: [{ byteLength: off }], bufferViews: views, accessors
     };
@@ -346,10 +346,10 @@
   };
 
   window.addEventListener("message", (e) => {
-    if (!e.data || e.data.__mr !== "rip") return;
+    if (!e.data || e.data.__mr !== "gpu") return;
     const p = e.ports[0];
     let res = null;
-    try { res = window.__glbRip(); } catch { res = null; }
+    try { res = window.__web3dExportGpu(); } catch { res = null; }
     p.postMessage({ ok: !!res, b64: res?.b64 || null, draws: res?.draws || 0 });
   });
 })();

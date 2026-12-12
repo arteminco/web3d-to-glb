@@ -84,12 +84,12 @@ async function render() {
     const btn = e.target;
     btn.textContent = "...";
     err("");
-    const r = await chrome.tabs.sendMessage(tabId, { type: "rip" }).catch(() => null);
+    const r = await chrome.tabs.sendMessage(tabId, { type: "gpu" }).catch(() => null);
     if (!r?.ok) {
       btn.textContent = "GPU";
       return err("ничего не отрендерилось в GPU — обнови страницу, открой модель и покрути её");
     }
-    const res = await chrome.runtime.sendMessage({ type: "save", item: { url: "gpu-rip.glb", dataUrl: "data:application/octet-stream;base64," + r.b64, ext: "glb" } }).catch(() => null);
+    const res = await chrome.runtime.sendMessage({ type: "save", item: { url: "webgl-export.glb", dataUrl: "data:application/octet-stream;base64," + r.b64, ext: "glb" } }).catch(() => null);
     btn.textContent = res?.ok ? `GPU (${r.draws})` : "ERR";
   };
 

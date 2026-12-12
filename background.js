@@ -24,7 +24,7 @@ function add(tabId, item) {
   const s = store(tabId);
   if (s.has(label)) return;
   s.set(label, { ...item, id: item.id || label });
-  console.log("[ripper] +", item.kind, item.mimeType || item.contentType, label.slice(0, 120));
+  console.log("[web3d] +", item.kind, item.mimeType || item.contentType, label.slice(0, 120));
   badge(tabId, s.size);
 }
 
