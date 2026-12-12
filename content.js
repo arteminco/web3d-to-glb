@@ -1,11 +1,16 @@
 const EXT = /\.(glb|gltf|fbx|obj|dae|usdz|stl|ply)(\?|#|$)/i;
 const seen = new Set();
 
+function safeSend(msg) {
+  if (!chrome.runtime?.id) return;
+  try { chrome.runtime.sendMessage(msg)?.catch?.(() => {}); } catch {}
+}
+
 function report(item) {
   const k = item.label || item.url;
   if (seen.has(k)) return;
   seen.add(k);
-  chrome.runtime.sendMessage({ type: "add", item });
+  safeSend({ type: "add", item });
 }
 
 function scan() {
@@ -25,7 +30,7 @@ window.addEventListener("message", (e) => {
   } else if (d.__mr === "url") {
     report({ url: d.url, kind: "json" });
   } else if (d.__mr === "nav") {
-    chrome.runtime.sendMessage({ type: "nav" });
+    safeSend({ type: "nav" });
   }
 });
 
@@ -52,4 +57,8 @@ chrome.runtime.onMessage.addListener((m, _s, reply) => {
 });
 
 scan();
-new MutationObserver(() => scan()).observe(document.documentElement, { childList: true, subtree: true });
+const mo = new MutationObserver(() => {
+  if (!chrome.runtime?.id) { mo.disconnect(); return; }
+  scan();
+});
+mo.observe(document.documentElement, { childList: true, subtree: true });
